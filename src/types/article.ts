@@ -4,8 +4,6 @@ export interface ArticleMetadata {
   slug: string;
   category: string;
   lastEdited: string;
-  editCount: number;
-  views: number;
 }
 
 export interface InfoboxField {
@@ -55,13 +53,6 @@ export interface Reference {
   publisher?: string;
 }
 
-export interface EditHistory {
-  date: string;
-  editor: string;
-  summary: string;
-  changeType: 'major' | 'minor' | 'new';
-}
-
 export interface Article {
   metadata: ArticleMetadata;
   infobox?: Infobox;
@@ -70,9 +61,7 @@ export interface Article {
   references: Reference[];
   relatedArticles: string[];
   categories: string[];
-  editHistory: EditHistory[];
-  perspectives?: { title: string; content: string }[];
-  suggestedImprovements?: string[];
+  notes?: { title: string; content: string }[];
 }
 
 export interface ArticleIndexEntry {

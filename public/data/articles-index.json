@@ -2,11 +2,11 @@
   "articles": [
     {
       "id": "about",
-      "title": "About — Lingadevaru H P",
+      "title": "About",
       "slug": "about",
       "category": "Profile",
-      "excerpt": "Lingadevaru H P (Thoshan, GitHub: lingadevaru-hp) — builder of deployed blockchain, AI/ML, web, and self-hosted infrastructure projects. Creator of FOSS Coin on Solana, Thoshan Flash LLM, and Libre Cloud homelab.",
-      "thumbnail": "/foss-logo.png"
+      "excerpt": "Lingadevaru H P (Thoshan, GitHub: lingadevaru-hp), builder of deployed blockchain, AI/ML, web, and self-hosted infrastructure projects. Creator of FOSS Coin on Solana, Thoshan Flash LLM, and Libre Cloud homelab.",
+      "thumbnail": "/covers/about.svg"
     },
     {
       "id": "foss-coin",
@@ -14,15 +14,15 @@
       "slug": "foss-coin",
       "category": "Blockchain",
       "excerpt": "An SPL token on Solana Mainnet built to fund Free and Open Source Software. Created by Lingadevaru H P (lingadevaru-hp). Live on Orca Whirlpool DEX (FOSS/SOL) with fixed 1B supply and permanently revoked mint authority.",
-      "thumbnail": "/foss-logo.png"
+      "thumbnail": "/covers/foss-coin.svg"
     },
     {
       "id": "thoshan-flash",
       "title": "Thoshan Flash",
       "slug": "thoshan-flash",
       "category": "AI / ML",
-      "excerpt": "A QLoRA fine-tune of Google's Gemma-2-9B large language model (LLM) by Lingadevaru H P (lingadevaruhp on Hugging Face), published with 28+ downloads and a live Gradio inference interface.",
-      "thumbnail": "https://picsum.photos/seed/flash-thumb/160/100"
+      "excerpt": "A QLoRA fine-tune of Google's Gemma-2-9B large language model (LLM) by Lingadevaru H P (lingadevaruhp on Hugging Face), published with open weights and a live Gradio demo.",
+      "thumbnail": "/covers/thoshan-flash.svg"
     },
     {
       "id": "insurance-dapp",
@@ -30,15 +30,15 @@
       "slug": "insurance-dapp",
       "category": "Blockchain",
       "excerpt": "Decentralised insurance application on the Ethereum blockchain using Solidity smart contracts, Truffle, Web3.js, and MetaMask integration.",
-      "thumbnail": "https://picsum.photos/seed/dapp-thumb/160/100"
+      "thumbnail": "/covers/insurance-dapp.svg"
     },
     {
       "id": "homelab",
-      "title": "Libre Cloud — Homelab",
+      "title": "Libre Cloud homelab",
       "slug": "homelab",
       "category": "Infrastructure",
       "excerpt": "Zero-trust self-hosted infrastructure on Oracle Cloud Always Free tier. Cloudflare-fronted reverse proxy with a planned 14-service architecture.",
-      "thumbnail": "https://picsum.photos/seed/homelab-thumb/160/100"
+      "thumbnail": "/covers/homelab.svg"
     },
     {
       "id": "privacy-stack",
@@ -46,15 +46,15 @@
       "slug": "privacy-stack",
       "category": "Security",
       "excerpt": "Layered personal privacy setup: OS hardening with Omarchy/Arch, LibreWolf browser, hardware DNS filtering, WireGuard VPN, and self-hosted password management.",
-      "thumbnail": "https://picsum.photos/seed/privacy-thumb/160/100"
+      "thumbnail": "/covers/privacy-stack.svg"
     },
     {
       "id": "linux-setup",
-      "title": "Linux Setup — Omarchy",
+      "title": "Linux setup with Omarchy",
       "slug": "linux-setup",
       "category": "Systems",
-      "excerpt": "Arch Linux via Omarchy — DHH's opinionated 'omakase' dev distro with Hyprland tiling WM, Neovim, and a full terminal developer workflow.",
-      "thumbnail": "https://picsum.photos/seed/linux-thumb/160/100"
+      "excerpt": "Arch Linux via Omarchy, DHH's opinionated 'omakase' dev distro with Hyprland tiling WM, Neovim, and a full terminal developer workflow.",
+      "thumbnail": "/covers/linux-setup.svg"
     },
     {
       "id": "fraud-detection",
@@ -62,7 +62,7 @@
       "slug": "fraud-detection",
       "category": "AI / ML",
       "excerpt": "Final Year Project: online banking fraud detection using ASP.NET and a 4-algorithm ML ensemble (Logistic Regression, KNN, SVM, CNN) with auto-blocking.",
-      "thumbnail": "https://picsum.photos/seed/fraud-thumb/160/100"
+      "thumbnail": "/covers/fraud-detection.svg"
     },
     {
       "id": "local-pulse",
@@ -70,7 +70,7 @@
       "slug": "local-pulse",
       "category": "Web",
       "excerpt": "Local-first event discovery platform built with Next.js 15, TypeScript, Clerk auth, and Firebase. PWA with offline support and PDF ticketing.",
-      "thumbnail": "https://picsum.photos/seed/pulse-thumb/160/100"
+      "thumbnail": "/covers/local-pulse.svg"
     },
     {
       "id": "learning-roadmap",
@@ -78,7 +78,7 @@
       "slug": "learning-roadmap",
       "category": "Learning",
       "excerpt": "Planned certifications in networking, cloud, and cybersecurity (CCNA, Security+). Tools being learned: Vim/Neovim, Obsidian. CS50 Cybersecurity in progress.",
-      "thumbnail": "https://picsum.photos/seed/learn-thumb/160/100"
+      "thumbnail": "/covers/learning-roadmap.svg"
     }
   ]
 }

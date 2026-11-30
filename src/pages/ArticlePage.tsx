@@ -1,138 +1,114 @@
-import { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'wouter';
+import { useEffect, useState } from 'react';
+import { useParams, Link } from 'wouter';
 import WikiHeader from '../components/WikiHeader';
 import WikiSidebar from '../components/WikiSidebar';
 import WikiFooter from '../components/WikiFooter';
 import ArticleView from '../components/ArticleView';
 import SeoHead from '../components/SeoHead';
 import { loadArticle } from '../lib/articleLoader';
+import { coverFor, formatDate, SITE } from '../lib/site';
 import type { Article } from '../types/article';
 
-function buildArticleSchema(article: Article) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": article.metadata.title,
-    "description": article.lead.slice(0, 200).replace(/\*\*/g, '').replace(/\[\[.*?\|?(.*?)\]\]/g, '$1'),
-    "author": {
-      "@type": "Person",
-      "name": "Lingadevaru H P",
-      "alternateName": "Thoshan",
-      "url": "https://brockennn.vercel.app/wiki/about"
-    },
-    "url": `https://brockennn.vercel.app/wiki/${article.metadata.slug}`,
-    "dateModified": article.metadata.lastEdited,
-    "publisher": {
-      "@type": "Person",
-      "name": "Lingadevaru H P"
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": `https://brockennn.vercel.app/wiki/${article.metadata.slug}`
-    }
-  };
+function plain(text: string): string {
+  return text
+    .replace(/\*\*/g, '')
+    .replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g, (_m, a, b) => (b || a))
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\n+/g, ' ')
+    .trim();
 }
 
 export default function ArticlePage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
-  const [, setLocation] = useLocation();
+  const { slug } = useParams<{ slug: string }>();
   const [article, setArticle] = useState<Article | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 768
-  );
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
-    setLoading(true);
-    setError(false);
-    setVisible(false);
+    let cancelled = false;
+    setStatus('loading');
     loadArticle(slug)
       .then((a) => {
+        if (cancelled) return;
         setArticle(a);
-        setLoading(false);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => setVisible(true));
-        });
+        setStatus('ready');
       })
       .catch(() => {
-        setError(true);
-        setLoading(false);
-        setVisible(true);
+        if (cancelled) return;
+        setArticle(null);
+        setStatus('missing');
       });
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
-  const seoTitle = article
-    ? `${article.metadata.title} — Thoshan's Wiki`
-    : `${slug} — Thoshan's Wiki`;
-
-  const seoDescription = article
-    ? article.lead.slice(0, 200).replace(/\*\*/g, '').replace(/\[\[.*?\|?(.*?)\]\]/g, '$1').replace(/\n/g, ' ')
-    : undefined;
+  const title = article ? `${article.metadata.title} · ${SITE.name}` : `Not found · ${SITE.name}`;
+  const description = article ? plain(article.lead).slice(0, 180) : 'This page does not exist.';
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SeoHead
-        title={seoTitle}
-        description={seoDescription}
-        canonicalPath={`/wiki/${slug}`}
+        title={title}
+        description={description}
+        path={`/wiki/${slug ?? ''}`}
+        image={article ? coverFor(article.metadata.slug) : undefined}
         type="article"
-        schemaJson={article ? buildArticleSchema(article) : undefined}
+        noIndex={status === 'missing'}
       />
-      <WikiHeader onMenuClick={() => setSidebarOpen((o) => !o)} />
-      <div className="flex flex-1 max-w-[1400px] mx-auto w-full">
+      <WikiHeader onMenuClick={() => setSidebarOpen((v) => !v)} />
+
+      <div className="mx-auto flex w-full max-w-6xl flex-1">
         <WikiSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <main className="flex-1 px-4 py-4 min-w-0">
-          {loading && (
-            <div className="py-8" data-testid="loading-indicator">
-              <div className="animate-pulse space-y-3">
-                <div className="h-8 bg-border/40 rounded w-2/3" />
-                <div className="h-3 bg-border/30 rounded w-1/3" />
-                <div className="h-px bg-border" />
-                <div className="space-y-2 mt-4">
-                  <div className="h-3 bg-border/30 rounded w-full" />
-                  <div className="h-3 bg-border/30 rounded w-5/6" />
-                  <div className="h-3 bg-border/30 rounded w-4/6" />
-                </div>
-              </div>
+
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6">
+          {status === 'loading' && (
+            <p className="py-8 text-sm text-muted-foreground" role="status">
+              Loading…
+            </p>
+          )}
+
+          {status === 'missing' && (
+            <div className="py-8">
+              <h1 className="mb-2 font-serif text-3xl">Nothing at this address</h1>
+              <p className="mb-4 text-sm text-muted-foreground">
+                There is no article called <span className="text-foreground">{slug}</span>.
+              </p>
+              <Link href="/wiki/main-page" className="text-sm text-accent link-underline">
+                See all work
+              </Link>
             </div>
           )}
 
-          {error && !loading && (
-            <div>
-              <h1 className="text-[1.95em] font-serif font-normal mb-3">Article not found</h1>
-              <hr className="border-border mb-3" />
-              <p className="text-sm mb-2">
-                There is no article titled <strong>&ldquo;{slug}&rdquo;</strong> in Thoshan's Wiki.
-              </p>
-              <p className="text-sm">
-                <button onClick={() => setLocation('/wiki/main-page')} className="text-accent hover:underline">
-                  Return to the main page
-                </button>
-              </p>
-            </div>
-          )}
+          {status === 'ready' && article && (
+            <>
+              <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Link href="/" className="hover:text-foreground">
+                  Home
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/wiki/main-page" className="hover:text-foreground">
+                  Work
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="text-foreground">{article.metadata.title}</span>
+              </nav>
 
-          {article && !loading && (
-            <div
-              className="transition-opacity duration-300 ease-in"
-              style={{ opacity: visible ? 1 : 0 }}
-            >
-              <div className="mb-2 text-xs text-muted-foreground flex items-center gap-2 border-b border-border pb-2 flex-wrap">
-                <button onClick={() => setLocation('/')} className="text-accent hover:underline">Home</button>
-                <span>·</span>
-                <button onClick={() => setLocation('/wiki/main-page')} className="text-accent hover:underline">Main Page</button>
-                <span>·</span>
-                <span className="text-foreground font-medium">{article.metadata.title}</span>
-              </div>
               <ArticleView article={article} />
-            </div>
+
+              <p className="mt-10 text-xs text-muted-foreground">
+                Last updated {formatDate(article.metadata.lastEdited)}. Something wrong here?{' '}
+                <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(article.metadata.title)}`} className="link-underline">
+                  Tell me
+                </a>
+                .
+              </p>
+            </>
           )}
         </main>
       </div>
+
       <WikiFooter />
     </div>
   );

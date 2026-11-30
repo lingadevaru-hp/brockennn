@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
-import { searchArticles, loadArticlesIndex } from "../lib/articleLoader";
+import { Link } from "wouter";
+import ArticleSearch from "../components/ArticleSearch";
+import SeoHead from "../components/SeoHead";
+import { loadArticlesIndex } from "../lib/articleLoader";
+import { SITE, coverFor, mailto } from "../lib/site";
 import type { ArticleIndexEntry } from "../types/article";
 
 const KEYFRAMES = `
@@ -53,6 +56,7 @@ function StarCanvas({ visible }: { visible: boolean }) {
 
     let id = 0, t = 0;
     const draw = () => {
+      if (document.hidden) { id = requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, c.width, c.height); t += 0.005;
       stars.forEach(s => {
         const fl = Math.sin(t * 20 * s.sp + s.x) * 0.15;
@@ -80,7 +84,7 @@ function StarCanvas({ visible }: { visible: boolean }) {
   }, []);
 
   return (
-    <canvas ref={ref} className="fixed inset-0 pointer-events-none"
+    <canvas ref={ref} className="fixed inset-0 pointer-events-none" aria-hidden="true"
       style={{ zIndex: 0, opacity: visible ? 1 : 0, transition: "opacity 1.2s ease 0.4s" }}
     />
   );
@@ -113,253 +117,73 @@ function GlobeIcon({ animate }: { animate: boolean }) {
   );
 }
 
-const categoryColors: Record<string, string> = {
-  'Profile': '#3366CC', 'Blockchain': '#E67E22', 'AI / ML': '#8E44AD',
-  'Infrastructure': '#27AE60', 'Security': '#C0392B', 'Systems': '#2980B9',
-  'Web': '#16A085', 'Learning': '#F39C12',
-};
+const FEATURED = [
+  {
+    slug: "foss-coin",
+    title: "FOSS Coin",
+    label: "Solana · SPL token",
+    desc: "A token I deployed to fund open-source work. Fixed 1B supply, mint authority revoked, trading on Orca.",
+  },
+  {
+    slug: "thoshan-flash",
+    title: "Thoshan Flash",
+    label: "Gemma-2-9B · QLoRA",
+    desc: "A fine-tune of Gemma-2-9B, trained on one GPU and published on Hugging Face with a live demo.",
+  },
+];
 
 function ExploreSection({ visible }: { visible: boolean }) {
-  const [, setLocation] = useLocation();
   const [articles, setArticles] = useState<ArticleIndexEntry[]>([]);
 
   useEffect(() => {
-    loadArticlesIndex().then(idx => setArticles(idx.articles));
+    loadArticlesIndex()
+      .then((idx) => setArticles(idx.articles))
+      .catch(() => setArticles([]));
   }, []);
-
-  const featured = [
-    {
-      id: "foss-coin",
-      title: "FOSS Coin ($FOSS)",
-      label: "BLOCKCHAIN · SOLANA",
-      labelColor: "#E67E22",
-      img: "/foss-trading.gif",
-      imgAlt: "FOSS Coin ($FOSS) live trading on Orca Whirlpool DEX — created by Lingadevaru H P (lingadevaru-hp)",
-      desc: "A real, tradeable Solana SPL token I created to fund Free & Open Source Software. Fixed 1B supply — mint authority permanently revoked. Live on Orca Whirlpool DEX.",
-      tag: "7 ★ on GitHub · Live on Orca DEX",
-      slug: "foss-coin",
-    },
-    {
-      id: "thoshan-flash",
-      title: "Thoshan Flash LLM",
-      label: "AI / ML · HUGGING FACE",
-      labelColor: "#8E44AD",
-      img: "https://picsum.photos/seed/flash-hero/400/240",
-      imgAlt: "Thoshan Flash — QLoRA fine-tune of Gemma-2-9B",
-      desc: "QLoRA fine-tune of Google's Gemma-2-9B large language model. Published on Hugging Face with a live Gradio inference interface — 28+ downloads in month one.",
-      tag: "28+ downloads · Live Gradio interface",
-      slug: "thoshan-flash",
-    },
-  ];
 
   const baseCard: React.CSSProperties = visible
     ? { animation: "cardFadeUp 0.7s cubic-bezier(0.4,0,0.2,1) both" }
     : { opacity: 0 };
 
   return (
-    <div
-      style={{
-        background: "hsl(222,47%,5%)",
-        borderTop: "1px solid rgba(80,110,180,0.18)",
-        zIndex: 2,
-        position: "relative",
-      }}
-    >
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "600px",
-          height: "1px",
-          background: "linear-gradient(90deg, transparent, rgba(100,150,255,0.35), transparent)",
-        }}
-      />
-
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "60px 24px 80px" }}>
-        <p style={{
-          fontFamily: "'Inter',sans-serif", fontSize: "0.7rem",
-          letterSpacing: "0.28em", textTransform: "uppercase",
-          color: "rgba(140,165,210,0.55)", textAlign: "center", marginBottom: "12px",
-        }}>
-          FEATURED PROJECTS
-        </p>
-        <h2 style={{
-          fontFamily: "'Playfair Display',Georgia,serif",
-          fontSize: "clamp(1.6rem,4vw,2.4rem)", fontWeight: 400,
-          color: "rgba(235,242,255,0.92)", textAlign: "center",
-          margin: "0 0 48px", letterSpacing: "0.04em",
-        }}>
-          Live work, publicly deployed
+    <div className="relative z-[2] border-t border-border bg-background">
+      <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+        <p className="eyebrow mb-3">Running right now</p>
+        <h2 className="mb-10 font-serif text-2xl leading-tight text-foreground sm:text-3xl">
+          Two systems, both live
         </h2>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "20px", marginBottom: "60px" }}>
-          {featured.map((f, i) => (
-            <div
-              key={f.id}
-              style={{
-                ...baseCard,
-                animationDelay: `${i * 0.12}s`,
-                background: "rgba(15,22,45,0.70)",
-                border: "1px solid rgba(80,110,180,0.25)",
-                borderRadius: "10px",
-                overflow: "hidden",
-                backdropFilter: "blur(8px)",
-                cursor: "pointer",
-                transition: "border-color 0.2s ease, transform 0.2s ease",
-              }}
-              onClick={() => setLocation(`/wiki/${f.slug}`)}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(100,150,255,0.50)";
-                (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(80,110,180,0.25)";
-                (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
-              }}
+        <div className="mb-16 grid gap-6 sm:grid-cols-2">
+          {FEATURED.map((f, i) => (
+            <Link
+              key={f.slug}
+              href={`/wiki/${f.slug}`}
+              className="group block overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-accent/50"
+              style={{ ...baseCard, animationDelay: `${i * 0.12}s` }}
             >
-              <div style={{ position: "relative", width: "100%", height: "180px", overflow: "hidden", background: "rgba(10,15,35,0.8)" }}>
-                <img
-                  src={f.img}
-                  alt={f.imgAlt}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", opacity: 0.85 }}
-                />
-                <div style={{
-                  position: "absolute", inset: 0,
-                  background: "linear-gradient(to bottom, transparent 40%, rgba(10,15,35,0.85) 100%)",
-                }} />
+              <img src={coverFor(f.slug)} alt="" loading="lazy" className="cover border-b border-border" />
+              <div className="p-5">
+                <p className="eyebrow mb-2">{f.label}</p>
+                <h3 className="mb-2 text-lg font-medium text-foreground group-hover:text-accent">{f.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
               </div>
-              <div style={{ padding: "16px 18px 18px" }}>
-                <p style={{
-                  fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.2em",
-                  color: f.labelColor, fontFamily: "'Inter',sans-serif",
-                  marginBottom: "6px",
-                }}>
-                  {f.label}
-                </p>
-                <h3 style={{
-                  fontFamily: "'Playfair Display',Georgia,serif",
-                  fontSize: "1.2rem", fontWeight: 400,
-                  color: "rgba(235,242,255,0.95)", marginBottom: "10px",
-                }}>
-                  {f.title}
-                </h3>
-                <p style={{
-                  fontSize: "0.82rem", lineHeight: 1.6,
-                  color: "rgba(180,200,235,0.70)",
-                  fontFamily: "'Inter',sans-serif", marginBottom: "12px",
-                }}>
-                  {f.desc}
-                </p>
-                <p style={{
-                  fontSize: "0.72rem", color: "rgba(100,155,255,0.80)",
-                  fontFamily: "'Inter',sans-serif",
-                }}>
-                  {f.tag}
-                </p>
-              </div>
-            </div>
+            </Link>
           ))}
         </div>
 
-        <div style={{ borderTop: "1px solid rgba(80,110,180,0.18)", paddingTop: "40px" }}>
-          <p style={{
-            fontFamily: "'Inter',sans-serif", fontSize: "0.7rem",
-            letterSpacing: "0.28em", textTransform: "uppercase",
-            color: "rgba(140,165,210,0.55)", textAlign: "center", marginBottom: "24px",
-          }}>
-            ALL ARTICLES
-          </p>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: "10px" }}>
-            {articles.map((a, i) => (
-              <div
-                key={a.id}
-                style={{
-                  ...baseCard,
-                  animationDelay: `${0.3 + i * 0.05}s`,
-                  background: "rgba(15,22,45,0.55)",
-                  border: "1px solid rgba(80,110,180,0.20)",
-                  borderRadius: "6px",
-                  padding: "12px",
-                  cursor: "pointer",
-                  transition: "border-color 0.2s ease",
-                }}
-                onClick={() => setLocation(`/wiki/${a.slug}`)}
-                onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(100,150,255,0.45)"}
-                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(80,110,180,0.20)"}
-              >
-                <p style={{
-                  fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.18em",
-                  color: categoryColors[a.category] || '#A8A8A8',
-                  fontFamily: "'Inter',sans-serif", marginBottom: "4px",
-                }}>
-                  {a.category.toUpperCase()}
-                </p>
-                <p style={{
-                  fontSize: "0.85rem", fontWeight: 500,
-                  color: "rgba(200,220,255,0.90)",
-                  fontFamily: "'Inter',sans-serif", marginBottom: "4px",
-                  lineHeight: 1.3,
-                }}>
-                  {a.title}
-                </p>
-                <p style={{
-                  fontSize: "0.72rem", color: "rgba(140,165,210,0.65)",
-                  fontFamily: "'Inter',sans-serif", lineHeight: 1.4,
-                  display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                } as React.CSSProperties}>
-                  {a.excerpt}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ textAlign: "center", marginTop: "32px" }}>
-            <a
-              href="/wiki/main-page"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: "6px",
-                color: "rgba(100,155,255,0.85)", fontFamily: "'Inter',sans-serif",
-                fontSize: "0.875rem", textDecoration: "none", letterSpacing: "0.01em",
-              }}
+        <p className="eyebrow mb-3">All notes</p>
+        <div className="border-t border-border">
+          {articles.map((a, i) => (
+            <Link
+              key={a.id}
+              href={`/wiki/${a.slug}`}
+              className="group flex items-baseline justify-between gap-6 border-b border-border py-3.5"
+              style={{ ...baseCard, animationDelay: `${0.2 + i * 0.04}s` }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
-              Open full wiki main page
-            </a>
-          </div>
-        </div>
-
-        <div style={{
-          textAlign: "center", marginTop: "48px",
-          borderTop: "1px solid rgba(80,110,180,0.15)", paddingTop: "28px",
-        }}>
-          <p style={{
-            fontFamily: "'Inter',sans-serif", fontSize: "0.75rem",
-            color: "rgba(120,145,195,0.55)", letterSpacing: "0.02em",
-          }}>
-            Lingadevaru H P (Thoshan) ·{" "}
-            <a href="https://lingadevaru.in" target="_blank" rel="noopener noreferrer"
-              style={{ color: "rgba(100,155,255,0.70)", textDecoration: "none" }}>
-              lingadevaru.in
-            </a>
-            {" "}·{" "}
-            <a href="https://github.com/lingadevaru-hp" target="_blank" rel="noopener noreferrer"
-              style={{ color: "rgba(100,155,255,0.70)", textDecoration: "none" }}>
-              GitHub
-            </a>
-            {" "}·{" "}
-            <a href="https://huggingface.co/lingadevaruhp" target="_blank" rel="noopener noreferrer"
-              style={{ color: "rgba(100,155,255,0.70)", textDecoration: "none" }}>
-              Hugging Face
-            </a>
-          </p>
+              <span className="text-sm text-foreground group-hover:text-accent">{a.title}</span>
+              <span className="eyebrow shrink-0">{a.category}</span>
+            </Link>
+          ))}
         </div>
       </div>
     </div>
@@ -367,16 +191,10 @@ function ExploreSection({ visible }: { visible: boolean }) {
 }
 
 export default function LandingPage() {
-  const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<ArticleIndexEntry[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(-1);
   const [phase, setPhase] = useState<"curtain" | "reveal" | "done">("curtain");
   const [animate, setAnimate] = useState(false);
   const [exploreSectionVisible, setExploreSectionVisible] = useState(false);
-  const [, setLocation] = useLocation();
   const exploreRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const t1 = setTimeout(() => setAnimate(true), 50);
@@ -386,39 +204,16 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
+    const el = exploreRef.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setExploreSectionVisible(true); },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
-    if (exploreRef.current) observer.observe(exploreRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (query.length < 2) {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      return;
-    }
-    let cancelled = false;
-    searchArticles(query).then(results => {
-      if (!cancelled) {
-        setSuggestions(results.slice(0, 7));
-        setShowSuggestions(true);
-        setActiveIdx(-1);
-      }
-    });
-    return () => { cancelled = true; };
-  }, [query]);
-
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    observer.observe(el);
+    // the section must never stay invisible because an observer never fired
+    const fallback = setTimeout(() => setExploreSectionVisible(true), 2500);
+    return () => { observer.disconnect(); clearTimeout(fallback); };
   }, []);
 
   const anim = (name: string, dur: string, delay: string): React.CSSProperties =>
@@ -426,39 +221,20 @@ export default function LandingPage() {
       ? { animation: `${name} ${dur} cubic-bezier(0.4,0,0.2,1) ${delay} both` }
       : { opacity: 0 };
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    setShowSuggestions(false);
-    if (query.trim()) {
-      setLocation(`/wiki/search?q=${encodeURIComponent(query)}`);
-    } else {
-      setLocation('/wiki/main-page');
-    }
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'ArrowDown') {
-      setActiveIdx(i => Math.min(i + 1, suggestions.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      setActiveIdx(i => Math.max(i - 1, -1));
-    } else if (e.key === 'Enter' && activeIdx >= 0 && suggestions[activeIdx]) {
-      e.preventDefault();
-      setLocation(`/wiki/${suggestions[activeIdx].slug}`);
-      setShowSuggestions(false);
-    } else if (e.key === 'Escape') {
-      setShowSuggestions(false);
-    }
-  }
-
   function scrollToExplore() {
     exploreRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <div style={{ background: "hsl(222,47%,5%)" }}>
+    <div className="bg-background">
+      <SeoHead
+        title="Lingadevaru H P — systems, blockchain, self-hosted infrastructure"
+        description={SITE.summary}
+        path="/"
+      />
       <StyleInjector />
 
-      <div className="relative min-h-screen w-full flex flex-col items-center justify-between overflow-hidden">
+      <div className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden">
         {phase !== "done" && (
           <div aria-hidden="true" style={{
             position: "fixed", inset: 0,
@@ -503,163 +279,66 @@ export default function LandingPage() {
           </svg>
         </div>
 
-        <div className="relative flex flex-col items-center justify-center flex-1 w-full px-6"
-          style={{ zIndex: 2, paddingTop: "6vh", paddingBottom: "12vh" }}>
+        <div className="relative flex w-full flex-1 flex-col items-center justify-center px-6"
+          style={{ zIndex: 2, paddingTop: "8vh", paddingBottom: "10vh" }}>
 
-          <div className="mb-6" data-testid="img-globe-logo" style={anim("scaleIn", "0.8s", "0.2s")}>
+          <div className="mb-6" style={anim("scaleIn", "0.8s", "0.2s")}>
             <GlobeIcon animate={animate} />
           </div>
 
-          <div style={{ overflow: "hidden", ...anim("fadeUp", "0.75s", "0.85s") }}>
-            <h1 style={{
-              fontFamily: "'Playfair Display',Georgia,serif",
-              fontSize: "clamp(3rem,10vw,5.5rem)", fontWeight: 400,
-              color: "rgba(235,242,255,0.97)", letterSpacing: "0.12em",
-              textTransform: "uppercase", lineHeight: 1.08, margin: 0,
-            }} data-testid="text-wiki-title">THOSHAN&apos;S</h1>
-          </div>
+          <h1 className="m-0 text-center font-serif uppercase"
+            style={{
+              fontSize: "clamp(2.6rem,9vw,5rem)",
+              fontWeight: 400,
+              color: "hsl(var(--foreground))",
+              letterSpacing: "0.12em",
+              lineHeight: 1.08,
+              ...anim("fadeUp", "0.75s", "0.85s"),
+            }}>
+            Thoshan’s
+            <span className="block">Wiki</span>
+          </h1>
 
-          <div style={{ overflow: "hidden", marginBottom: "0.6rem", ...anim("fadeUp", "0.75s", "1.0s") }}>
-            <h1 aria-hidden="true" style={{
-              fontFamily: "'Playfair Display',Georgia,serif",
-              fontSize: "clamp(3rem,10vw,5.5rem)", fontWeight: 400,
-              color: "rgba(235,242,255,0.97)", letterSpacing: "0.12em",
-              textTransform: "uppercase", lineHeight: 1.08, margin: 0,
-            }}>WIKI</h1>
-          </div>
-
-          <p className="mb-9 text-center" style={{
-            fontFamily: "'Inter',sans-serif", fontSize: "1rem",
-            color: "rgba(180,200,235,0.70)", letterSpacing: "0.02em",
-            ...anim("fadeIn", "0.7s", "1.25s"),
-          }} data-testid="text-wiki-subtitle">
-            A personal knowledge base
+          <p className="mt-4 mb-2 max-w-md text-center text-sm text-muted-foreground"
+            style={{ ...anim("fadeIn", "0.7s", "1.1s") }}>
+            {SITE.name} · {SITE.location}
           </p>
 
-          <div
-            ref={searchRef}
-            className="relative w-full"
-            style={{ maxWidth: "520px", ...anim("fadeUp", "0.65s", "1.45s") }}
-          >
-            <form onSubmit={handleSearch} className="flex items-center"
-              style={{
-                background: "rgba(15,22,45,0.85)",
-                border: "1px solid rgba(80,110,180,0.30)", borderRadius: "10px",
-                overflow: "hidden", backdropFilter: "blur(8px)",
-              }} data-testid="form-search">
-              <div className="flex items-center flex-1 px-4 py-1">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                  stroke="rgba(150,175,220,0.55)" strokeWidth="2"
-                  strokeLinecap="round" strokeLinejoin="round"
-                  style={{ flexShrink: 0 }} aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input
-                  type="search" value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  onFocus={() => query.length >= 2 && setShowSuggestions(true)}
-                  placeholder="Search articles..."
-                  className="flex-1 bg-transparent outline-none ml-3 py-3 text-sm"
-                  style={{ color: "rgba(200,220,255,0.85)", fontFamily: "'Inter',sans-serif" }}
-                  data-testid="input-search-articles"
-                  autoComplete="off"
-                />
-              </div>
-              <button type="submit"
-                className="flex items-center gap-2 px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
-                style={{
-                  background: "hsl(222,65%,30%)", color: "rgba(220,235,255,0.95)",
-                  fontFamily: "'Inter',sans-serif",
-                  borderLeft: "1px solid rgba(80,110,180,0.30)",
-                  borderRadius: "0 9px 9px 0", letterSpacing: "0.02em", whiteSpace: "nowrap",
-                }} data-testid="button-search-submit">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                Search
-              </button>
-            </form>
+          <p className="mb-8 max-w-lg text-center text-base leading-relaxed text-foreground/85"
+            style={{ ...anim("fadeIn", "0.7s", "1.25s") }}>
+            Notes on the systems I run: a Solana token, a fine-tuned language model, and a self-hosted cloud.
+          </p>
 
-            {showSuggestions && suggestions.length > 0 && (
-              <div style={{
-                position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0,
-                background: "rgba(12,18,40,0.96)", border: "1px solid rgba(80,110,180,0.35)",
-                borderRadius: "8px", overflow: "hidden", zIndex: 100,
-                backdropFilter: "blur(12px)",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
-              }}>
-                {suggestions.map((s, i) => (
-                  <button
-                    key={s.id}
-                    onMouseDown={(e) => { e.preventDefault(); setLocation(`/wiki/${s.slug}`); setShowSuggestions(false); }}
-                    style={{
-                      width: "100%", textAlign: "left", display: "flex",
-                      alignItems: "center", gap: "10px",
-                      padding: "10px 14px",
-                      background: i === activeIdx ? "rgba(80,110,180,0.25)" : "transparent",
-                      border: "none", cursor: "pointer",
-                      borderTop: i > 0 ? "1px solid rgba(80,110,180,0.12)" : "none",
-                      transition: "background 0.1s",
-                    }}
-                    onMouseEnter={e => { if (i !== activeIdx) (e.currentTarget as HTMLButtonElement).style.background = "rgba(80,110,180,0.15)"; }}
-                    onMouseLeave={e => { if (i !== activeIdx) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
-                  >
-                    {s.thumbnail && (
-                      <img src={s.thumbnail} alt="" style={{ width: "36px", height: "28px", objectFit: "cover", borderRadius: "3px", flexShrink: 0 }} />
-                    )}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", color: "rgba(210,225,255,0.92)", margin: 0, lineHeight: 1.3 }}>
-                        {s.title}
-                      </p>
-                      <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.7rem", color: "rgba(130,160,220,0.60)", margin: 0 }}>
-                        {s.category}
-                      </p>
-                    </div>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(100,150,255,0.5)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="w-full max-w-md" style={{ ...anim("fadeUp", "0.65s", "1.45s") }}>
+            <ArticleSearch variant="hero" />
           </div>
 
-          <a href="/wiki/main-page" className="mt-5 flex items-center gap-2 transition-opacity hover:opacity-80"
-            style={{
-              color: "rgba(100,155,255,0.85)", fontFamily: "'Inter',sans-serif",
-              fontSize: "0.875rem", letterSpacing: "0.01em", textDecoration: "none",
-              ...anim("fadeIn", "0.6s", "1.7s"),
-            }} data-testid="link-browse-articles">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-            </svg>
-            Browse all articles
-          </a>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm"
+            style={{ ...anim("fadeIn", "0.6s", "1.7s") }}>
+            <a href={mailto("Hello")} className="text-accent link-underline">
+              Email me
+            </a>
+            <Link href="/wiki/main-page" className="text-muted-foreground hover:text-foreground">
+              See all work
+            </Link>
+          </div>
         </div>
 
-        <div className="relative flex flex-col items-center pb-8 gap-3"
+        <div className="relative flex flex-col items-center gap-3 pb-8"
           style={{ zIndex: 2, ...anim("fadeUp", "0.7s", "1.9s") }}>
-          <span style={{
-            fontFamily: "'Inter',sans-serif", fontSize: "0.7rem",
-            letterSpacing: "0.28em", textTransform: "uppercase",
-            color: "rgba(140,165,210,0.55)",
-          }} data-testid="text-explore-label">EXPLORE</span>
-          <button aria-label="Explore featured projects"
+          <span className="eyebrow">Explore</span>
+          <button aria-label="Scroll to the work"
             onClick={scrollToExplore}
             className="flex items-center justify-center transition-opacity hover:opacity-80"
             style={{
               width: "44px", height: "44px", borderRadius: "50%",
               border: "1px solid rgba(100,140,220,0.35)",
-              background: "rgba(20,35,70,0.55)", backdropFilter: "blur(6px)", cursor: "pointer",
+              background: "rgba(20,35,70,0.55)", cursor: "pointer",
               boxShadow: "0 0 18px rgba(60,100,255,0.18),0 2px 8px rgba(0,0,0,0.4)",
               animation: phase === "done"
                 ? "pulsate 3s ease-in-out infinite,bobble 2.5s ease-in-out infinite"
                 : undefined,
-            }} data-testid="button-explore-scroll">
+            }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
               stroke="rgba(160,195,255,0.80)" strokeWidth="1.8"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
