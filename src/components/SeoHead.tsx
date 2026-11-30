@@ -1,70 +1,59 @@
 import { useEffect } from 'react';
+import { SITE } from '../lib/site';
 
 interface SeoHeadProps {
-  title?: string;
-  description?: string;
-  canonicalPath?: string;
-  type?: 'article' | 'website';
-  schemaJson?: object;
+  title: string;
+  description: string;
+  path?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noIndex?: boolean;
 }
 
-const BASE_URL = 'https://brockennn.vercel.app';
+function upsert(selector: string, attrs: Record<string, string>) {
+  let el = document.head.querySelector<HTMLMetaElement | HTMLLinkElement>(selector);
+  if (!el) {
+    const tag = selector.startsWith('link') ? 'link' : 'meta';
+    el = document.createElement(tag) as HTMLMetaElement | HTMLLinkElement;
+    document.head.appendChild(el);
+  }
+  Object.entries(attrs).forEach(([k, v]) => el!.setAttribute(k, v));
+}
 
-export default function SeoHead({ title, description, canonicalPath, type = 'website', schemaJson }: SeoHeadProps) {
+/**
+ * Every page states its own title, description, canonical and share image.
+ * The origin is always the production domain, so a preview deploy never
+ * publishes itself as the canonical URL.
+ */
+export default function SeoHead({
+  title,
+  description,
+  path = '/',
+  image = '/og/default.png',
+  type = 'website',
+  noIndex = false,
+}: SeoHeadProps) {
   useEffect(() => {
-    if (title) document.title = title;
+    const url = `${SITE.url}${path}`;
+    const imageUrl = image.startsWith('http') ? image : `${SITE.url}${image}`;
 
-    const setMeta = (sel: string, content: string) => {
-      let el = document.querySelector<HTMLMetaElement>(sel);
-      if (!el) {
-        el = document.createElement('meta');
-        const attr = sel.match(/\[([^\]]+)="([^"]+)"\]/);
-        if (attr) el.setAttribute(attr[1], attr[2]);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
+    document.title = title;
 
-    if (description) {
-      setMeta('meta[name="description"]', description);
-      setMeta('meta[property="og:description"]', description);
-      setMeta('meta[name="twitter:description"]', description);
-    }
+    upsert('meta[name="description"]', { name: 'description', content: description });
+    upsert('meta[name="robots"]', { name: 'robots', content: noIndex ? 'noindex, nofollow' : 'index, follow' });
+    upsert('link[rel="canonical"]', { rel: 'canonical', href: url });
 
-    if (title) {
-      setMeta('meta[property="og:title"]', title);
-      setMeta('meta[name="twitter:title"]', title);
-    }
+    upsert('meta[property="og:title"]', { property: 'og:title', content: title });
+    upsert('meta[property="og:description"]', { property: 'og:description', content: description });
+    upsert('meta[property="og:url"]', { property: 'og:url', content: url });
+    upsert('meta[property="og:type"]', { property: 'og:type', content: type });
+    upsert('meta[property="og:image"]', { property: 'og:image', content: imageUrl });
 
-    if (type) setMeta('meta[property="og:type"]', type);
-
-    if (canonicalPath) {
-      const url = `${BASE_URL}${canonicalPath}`;
-      setMeta('meta[property="og:url"]', url);
-      let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-      if (!canonical) {
-        canonical = document.createElement('link');
-        canonical.rel = 'canonical';
-        document.head.appendChild(canonical);
-      }
-      canonical.href = url;
-    }
-
-    let schemaScript: HTMLScriptElement | null = null;
-    if (schemaJson) {
-      const existing = document.querySelector('script[data-page-schema]');
-      if (existing) existing.remove();
-      schemaScript = document.createElement('script');
-      schemaScript.type = 'application/ld+json';
-      schemaScript.setAttribute('data-page-schema', 'true');
-      schemaScript.textContent = JSON.stringify(schemaJson);
-      document.head.appendChild(schemaScript);
-    }
-
-    return () => {
-      if (schemaScript) schemaScript.remove();
-    };
-  }, [title, description, canonicalPath, type, schemaJson]);
+    upsert('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });
+    upsert('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
+    upsert('meta[name="twitter:description"]', { name: 'twitter:description', content: description });
+    upsert('meta[name="twitter:image"]', { name: 'twitter:image', content: imageUrl });
+  }, [title, description, path, image, type, noIndex]);
 
   return null;
 }

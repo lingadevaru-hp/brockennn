@@ -1,17 +1,28 @@
+import { Link } from 'wouter';
+import { SITE, formatDate, mailto } from '../lib/site';
+
 export default function WikiFooter() {
   return (
-    <footer className="border-t border-border mt-8 py-4 px-4 text-xs text-muted-foreground">
-      <div className="max-w-[1400px] mx-auto">
-        <p className="mb-2">
-          Thoshan's Wiki — a personal knowledge base about projects, systems, and learning.
-          Content is the intellectual property of Lingadevaru H P.
+    <footer className="mt-16 border-t border-border">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>
+          {SITE.name} · {SITE.location}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <a href="/wiki/about" className="hover:underline">About</a>
-          <a href="https://github.com/lingadevaru-hp" target="_blank" rel="noreferrer" className="hover:underline">GitHub</a>
-          <a href="https://linkedin.com/in/lingadevaruhp" target="_blank" rel="noreferrer" className="hover:underline">LinkedIn</a>
-          <a href="https://huggingface.co/lingadevaruhp" target="_blank" rel="noreferrer" className="hover:underline">Hugging Face</a>
-        </div>
+        <nav aria-label="Elsewhere" className="flex flex-wrap items-center gap-4">
+          <a href={mailto()} className="hover:text-foreground">
+            Email
+          </a>
+          <a href={SITE.github} className="hover:text-foreground" rel="me noopener" target="_blank">
+            GitHub
+          </a>
+          <a href={SITE.huggingface} className="hover:text-foreground" rel="me noopener" target="_blank">
+            Hugging Face
+          </a>
+          <Link href="/wiki/main-page" className="hover:text-foreground">
+            Work
+          </Link>
+        </nav>
+        <p className="font-mono text-xs">Updated {formatDate(SITE.updated)}</p>
       </div>
     </footer>
   );

@@ -1,51 +1,38 @@
 import { useState } from 'react';
-import type { Section as SectionType } from '../types/article';
 import ContentBlock from './ContentBlock';
+import type { Section as SectionType } from '../types/article';
 
-interface SectionProps {
-  section: SectionType;
-  depth?: number;
-}
-
-export default function Section({ section, depth = 0 }: SectionProps) {
-  const [collapsed, setCollapsed] = useState(false);
-
-  const HeadingTag = section.level === 2 ? 'h2' : section.level === 3 ? 'h3' : 'h4';
-  const headingClass =
-    section.level === 2
-      ? 'text-[1.4em] font-bold border-b border-border pb-1 mb-3 mt-6 font-serif flex items-center justify-between'
-      : section.level === 3
-      ? 'text-[1.2em] font-bold mt-5 mb-2 font-serif flex items-center justify-between'
-      : 'text-base font-bold mt-4 mb-2 font-serif flex items-center justify-between';
+/** A section, with a real disclosure control instead of a bracketed [show] link. */
+export default function Section({ section }: { section: SectionType }) {
+  const collapsible = Boolean(section.collapsible);
+  const [open, setOpen] = useState(!collapsible);
+  const Heading = (section.level === 2 ? 'h2' : 'h3') as 'h2' | 'h3';
 
   return (
-    <section id={section.id} className="wiki-section" data-testid={`section-${section.id}`}>
-      <HeadingTag className={headingClass}>
-        <span>{section.title}</span>
-        {section.collapsible && (
+    <section id={section.id} className="wiki-section mt-8 scroll-mt-20">
+      <div className="flex items-baseline justify-between gap-4 border-b border-border pb-1.5">
+        <Heading className="font-serif text-xl text-foreground">{section.title}</Heading>
+        {collapsible && (
           <button
-            data-testid={`button-collapse-${section.id}`}
-            onClick={() => setCollapsed((c) => !c)}
-            className="text-accent text-xs font-normal hover:underline ml-2"
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={`${section.id}-body`}
+            className="shrink-0 text-xs text-muted-foreground hover:text-foreground"
           >
-            [{collapsed ? 'show' : 'hide'}]
+            {open ? 'Collapse' : 'Expand'}
           </button>
         )}
-      </HeadingTag>
+      </div>
 
-      {!collapsed && (
-        <>
-          <div className="clearfix">
-            {section.content.map((block, i) => (
-              <ContentBlock key={i} block={block} />
-            ))}
-          </div>
-
-          {section.subsections?.map((sub) => (
-            <Section key={sub.id} section={sub} depth={depth + 1} />
-          ))}
-        </>
-      )}
+      <div id={`${section.id}-body`} hidden={!open} className="mt-3 space-y-4">
+        {section.content.map((block, i) => (
+          <ContentBlock key={i} block={block} />
+        ))}
+        {section.subsections?.map((sub) => (
+          <Section key={sub.id} section={sub} />
+        ))}
+      </div>
     </section>
   );
 }

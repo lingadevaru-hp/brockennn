@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import type { ContentBlock as ContentBlockType } from '../types/article';
 
@@ -86,6 +86,14 @@ interface LightboxProps {
 }
 
 function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div
       className="fixed inset-0 bg-black/85 z-[200] flex items-center justify-center p-4"
@@ -101,7 +109,7 @@ function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
           className="max-w-full max-h-[75vh] object-contain"
           style={{ border: '1px solid rgba(255,255,255,0.1)' }}
         />
-        {caption && <p className="text-white/70 text-sm italic text-center max-w-xl">{caption}</p>}
+        {caption && <p className="text-white/70 text-sm text-center max-w-xl">{caption}</p>}
         <div className="flex flex-wrap gap-2 justify-center">
           <a
             href={src}
@@ -110,7 +118,7 @@ function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
             className="px-4 py-1.5 text-xs bg-white/10 hover:bg-white/20 text-white rounded border border-white/20 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
-            ↗ Open in new tab
+            Open in new tab
           </a>
           <a
             href={src}
@@ -118,13 +126,13 @@ function Lightbox({ src, alt, caption, onClose }: LightboxProps) {
             className="px-4 py-1.5 text-xs bg-white/10 hover:bg-white/20 text-white rounded border border-white/20 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
-            ⬇ Download
+            Download
           </a>
           <button
             onClick={onClose}
             className="px-4 py-1.5 text-xs bg-white/10 hover:bg-white/20 text-white rounded border border-white/20 transition-colors"
           >
-            ✕ Close
+            Close
           </button>
         </div>
       </div>
@@ -143,7 +151,6 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
       return (
         <div
           className="mb-5 border border-border overflow-hidden cursor-zoom-in"
-          data-testid="banner-block"
           onClick={() => setLightbox({ src: block.src!, alt: block.alt || '', caption: block.caption })}
           title="Click to expand"
         >
@@ -172,7 +179,6 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
             className="w-full cursor-zoom-in"
             loading="lazy"
             onClick={() => setLightbox({ src: block.src!, alt: block.alt || '', caption: block.caption })}
-            data-testid={`image-block-${block.src?.split('/').pop()}`}
             title="Click to expand"
           />
           {block.caption && (
@@ -185,7 +191,7 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
     case 'table':
       return (
         <div className="overflow-x-auto mb-4">
-          <table className="w-full border-collapse border border-border text-sm" data-testid="table-block">
+          <table className="w-full border-collapse border border-border text-sm">
             {block.columns && (
               <thead>
                 <tr className="bg-card">
@@ -214,7 +220,7 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
 
     case 'video':
       return (
-        <div className="mb-4" data-testid="video-block">
+        <div className="mb-4">
           <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
             <iframe
               src={block.src}
@@ -232,7 +238,7 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
 
     case 'gallery':
       return (
-        <div className="mb-4" data-testid="gallery-block">
+        <div className="mb-4">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {block.items?.map((item, i) => (
               <div
@@ -245,7 +251,6 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
                   alt={item.alt}
                   loading="lazy"
                   className="w-full h-32 object-cover"
-                  data-testid={`gallery-image-${i}`}
                 />
                 {item.caption && (
                   <p className="text-xs text-muted-foreground p-1 italic">{item.caption}</p>
@@ -270,7 +275,6 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
       return (
         <div
           className={`border-l-4 px-4 py-3 mb-4 text-sm ${variantStyles[v]}`}
-          data-testid={`callout-${v}`}
         >
           {block.title && <p className="font-bold mb-1">{block.title}</p>}
           <div>{renderMarkdown(block.content || '')}</div>
@@ -282,7 +286,6 @@ export default function ContentBlock({ block }: { block: ContentBlockType }) {
       return (
         <blockquote
           className="border-l-4 border-border pl-4 pr-2 py-2 mb-4 italic text-muted-foreground"
-          data-testid="quote-block"
         >
           <p className="text-sm leading-relaxed">&ldquo;{block.content}&rdquo;</p>
           {block.author && (
